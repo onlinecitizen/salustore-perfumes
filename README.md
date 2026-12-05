@@ -85,6 +85,9 @@ Copy `.env.example` to `.env.local` (dev) or set them in your host.
 
 **Recommended: Supabase (or any managed Postgres) + a Node host** (Vercel, Render, Fly.io, a VPS).
 
+On **Vercel + Supabase** use Supabase's *Transaction pooler* connection string (port 6543) as
+`DATABASE_URL`. Migrations are bundled with the app and run automatically on the first request.
+
 1. Create a Supabase project. Copy the **database** connection string (Project Settings →
    Database → Connection string, *session pooler* or direct URI). You do **not** need the
    anon/publishable key or the service-role key — the browser never talks to the database.
@@ -186,6 +189,10 @@ npm test             # Vitest: 50 integration/unit tests on in-memory PostgreSQL
 npm run test:e2e     # Playwright: production build + fresh DB + installed Chrome (npm run build first)
 npm run lint
 npm run typecheck
+
+# Run the same suites against a real PostgreSQL server (each test gets a fresh database):
+DATABASE_SSL=false TEST_DATABASE_URL=postgres://postgres:pw@localhost:5432/postgres npm test
+DATABASE_SSL=false E2E_DATABASE_URL=postgres://postgres:pw@localhost:5432/empty_db npm run test:e2e
 ```
 
 ---

@@ -11,9 +11,31 @@ export interface Ctx {
 
 let hash: string | null = null;
 
-/** Fresh in-memory PostgreSQL (PGlite) with migrations and three users. */
+let dbCounter = 0;
+const dbNames = new WeakMap<Db, string>();
+
+/**
+ * Fresh database with migrations and three users.
+ * Default: in-memory PGlite. With TEST_DATABASE_URL (e.g. postgres://user:pw@host:port/postgres),
+ * each test gets its own freshly created database on that real PostgreSQL server.
+ */
+async function freshDb(): Promise<Db> {
+  const adminUrl = process.env.TEST_DATABASE_URL;
+  if (!adminUrl) return createDb({ memory: true });
+  const name = `salu_test_${process.pid}_${++dbCounter}`;
+  const admin = await createDb({ url: adminUrl });
+  await admin.query(`DROP DATABASE IF EXISTS ${name}`);
+  await admin.query(`CREATE DATABASE ${name}`);
+  await admin.close();
+  const u = new URL(adminUrl);
+  u.pathname = `/${name}`;
+  const db = await createDb({ url: u.toString() });
+  dbNames.set(db, name);
+  return db;
+}
+
 export async function setup(): Promise<Ctx> {
-  const db = await createDb({ memory: true });
+  const db = await freshDb();
   await migrate(db);
   setDb(db);
   hash ??= await hashPassword('password123');
@@ -30,6 +52,12 @@ export async function setup(): Promise<Ctx> {
 export async function teardown(ctx: Ctx) {
   setDb(undefined);
   await ctx.db.close();
+  const name = dbNames.get(ctx.db);
+  if (name && process.env.TEST_DATABASE_URL) {
+    const admin = await createDb({ url: process.env.TEST_DATABASE_URL });
+    await admin.query(`DROP DATABASE IF EXISTS ${name}`);
+    await admin.close();
+  }
 }
 
 let n = 0;

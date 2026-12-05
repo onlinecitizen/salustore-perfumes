@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   poweredByHeader: false,
+  // SQL migrations are read at runtime; make sure serverless bundles (e.g. Vercel) include them.
+  outputFileTracingIncludes: { '/**': ['./db/migrations/**'] },
   async headers() {
     return [
       {

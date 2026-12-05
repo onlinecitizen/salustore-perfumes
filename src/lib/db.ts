@@ -97,9 +97,8 @@ async function createPg(url: string): Promise<Db> {
     ssl: process.env.DATABASE_SSL === 'false' ? undefined : { rejectUnauthorized: false },
     max: Number(process.env.DATABASE_POOL_MAX ?? 5),
   });
-  pool.on('connect', (c) => {
-    c.query(`SET TIME ZONE 'UTC'`).catch(() => undefined);
-  });
+  // No per-connection session settings: they are unreliable behind transaction poolers
+  // (e.g. Supabase port 6543). Timestamps are parsed with their offset, whatever the server zone.
   type ClientLike = { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> };
   const wrap = (c: ClientLike): Queryable => ({
     async query<T>(sql: string, params: unknown[] = []) {

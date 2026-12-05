@@ -21,6 +21,10 @@ export default defineConfig({
     url: `http://localhost:${PORT}/api/health`,
     timeout: 120_000,
     reuseExistingServer: false,
-    env: { PGLITE_DATA_DIR: './e2e/.data/pglite', NODE_ENV: 'production', SETUP_TOKEN: '' },
+    // Set E2E_DATABASE_URL to run against a real PostgreSQL database (it must be empty).
+    env: {
+      PGLITE_DATA_DIR: './e2e/.data/pglite', NODE_ENV: 'production', SETUP_TOKEN: '',
+      DATABASE_URL: process.env.E2E_DATABASE_URL ?? '', DATABASE_SSL: process.env.DATABASE_SSL ?? 'true',
+    },
   },
 });
