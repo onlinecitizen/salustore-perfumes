@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+
+  --color-ivory: #faf8f5;
+  --color-ink: #1d1520;
+  --color-plum-50: #faf5fb;
+  --color-plum-100: #f2e7f4;
+  --color-plum-200: #e3cde8;
+  --color-plum-300: #c9a3d1;
+  --color-plum-500: #8a4a96;
+  --color-plum-600: #6f3a7b;
+  --color-plum-700: #582d62;
+  --color-plum-800: #40213f;
+  --color-plum-900: #2c1630;
+  --color-plum-950: #1c0e1f;
+  --color-gold-50: #fcf8ee;
+  --color-gold-100: #f6edd5;
+  --color-gold-300: #e3c784;
+  --color-gold-400: #d6b25e;
+  --color-gold-500: #c39a3e;
+  --color-gold-600: #a07c2c;
+  --color-gold-700: #7c5f22;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-in {
+  animation: fade-up 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-in { animation: none; }
+}
+
+dialog::backdrop {
+  background: rgb(28 14 31 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* ---------------- Printing: only the receipt is printed */
+@media print {
+  @page { margin: 6mm; }
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  .print-area { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: none !important; }
+  .receipt-58mm { width: 54mm !important; }
+  .receipt-80mm { width: 74mm !important; }
+}
