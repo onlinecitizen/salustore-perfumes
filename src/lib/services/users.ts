@@ -6,6 +6,7 @@ import { parse, uuid } from '../validation';
 import { audit } from '../audit';
 import { AppError, conflict, forbidden, isUniqueViolation, notFound } from '../errors';
 import { hashPassword, validatePasswordStrength, verifyPassword } from '../auth';
+import { themeSchema } from '../theme';
 
 const username = z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,32}$/, '3–32 letters, digits, dot, dash or underscore');
 const fullName = z.string().trim().min(1).max(80);
@@ -133,6 +134,15 @@ export async function changeOwnPassword(actor: Actor | null, current: string, ne
     await q.query(`UPDATE users SET password_hash=$2, updated_at=now() WHERE id=$1`, [a.id, hash]);
     await audit(q, a, 'user.password_changed', 'user', a.id, `${a.username} changed their password`);
   });
+}
+
+/** Any signed-in user may choose their own look; null returns to the store default. */
+export async function setMyTheme(actor: Actor | null, input: unknown) {
+  const a = requireActor(actor);
+  const t = input === null ? null : parse(themeSchema, input);
+  const db = await getDb();
+  await db.query(`UPDATE users SET theme = $2, updated_at = now() WHERE id = $1`, [a.id, t === null ? null : JSON.stringify(t)]);
+  return t;
 }
 
 export async function setLanguage(actor: Actor | null, lang: string) {

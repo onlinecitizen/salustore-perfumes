@@ -27,7 +27,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const nav: NavItem[] = NAV.filter((n) => can(actor, n.perm)).map((n) => ({ key: n.key, href: n.href, label: translate(lang, n.label) }));
   if (actor.role === 'employee') nav.push({ key: 'sales', href: '/sales', label: translate(lang, 'nav.mySales') });
   return (
-    <AppShell nav={nav} user={{ fullName: actor.fullName, role: actor.role }} storeName={store.name} hasLogo={!!store.logo_asset_id}>
+    <AppShell nav={nav} user={{ fullName: actor.fullName, role: actor.role }} storeName={store.name} hasLogo={!!store.logo_asset_id}
+      myTheme={actor.theme ?? null} storeTheme={store.theme}>
       {children}
     </AppShell>
   );

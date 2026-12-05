@@ -44,7 +44,7 @@ export function BarChart({ data, label }: { data: { label: string; sub?: string;
               aria-label={`${d.label}: ${f.money(d.value)}`}
             >
               <span
-                className={`absolute inset-x-[18%] transition-colors ${d.value >= 0 ? 'rounded-t' : 'rounded-b'} ${hover === i ? 'bg-plum-800' : 'bg-[#6f3a7b]'}`}
+                className={`absolute inset-x-[18%] transition-colors ${d.value >= 0 ? 'rounded-t' : 'rounded-b'} ${hover === i ? 'bg-plum-800' : 'bg-plum-600'}`}
                 style={{ top, height: Math.max(h, d.value !== 0 ? 2 : 0) }}
               />
               <span className="absolute -bottom-6 left-0 right-0 text-center text-[10px] font-medium text-plum-600">{d.sub ?? d.label}</span>

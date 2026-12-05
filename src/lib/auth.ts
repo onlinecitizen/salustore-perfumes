@@ -55,13 +55,13 @@ export async function deleteSession(token: string) {
 
 interface UserRow {
   id: string; username: string; full_name: string; role: Role;
-  can_edit_price: boolean; can_discount: boolean; language: 'sw' | 'en' | null;
+  can_edit_price: boolean; can_discount: boolean; language: 'sw' | 'en' | null; theme?: unknown;
 }
 
 export function toActor(u: UserRow): Actor {
   return {
     id: u.id, username: u.username, fullName: u.full_name, role: u.role,
-    canEditPrice: u.can_edit_price, canDiscount: u.can_discount, language: u.language,
+    canEditPrice: u.can_edit_price, canDiscount: u.can_discount, language: u.language, theme: u.theme ?? null,
   };
 }
 
@@ -69,7 +69,7 @@ export async function actorFromToken(token: string | undefined | null): Promise<
   if (!token || token.length > 200) return null;
   const db = await getDb();
   const u = await db.one<UserRow>(
-    `SELECT u.id, u.username, u.full_name, u.role, u.can_edit_price, u.can_discount, u.language
+    `SELECT u.id, u.username, u.full_name, u.role, u.can_edit_price, u.can_discount, u.language, u.theme
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active AND u.password_hash IS NOT NULL`,
     [sha256(token)],

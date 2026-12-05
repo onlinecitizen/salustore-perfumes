@@ -3,7 +3,8 @@ import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { I18nProvider } from '@/components/i18n';
 import { ToastProvider } from '@/components/ui';
-import { getLang } from '@/lib/session';
+import { getActor, getLang } from '@/lib/session';
+import { themeStyle } from '@/lib/theme';
 import { getStore } from '@/lib/services/store';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -21,9 +22,13 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
-  const tz = await getStore().then((s) => s.timezone).catch(() => 'Africa/Dar_es_Salaam');
+  const store = await getStore().catch(() => null);
+  const tz = store?.timezone ?? 'Africa/Dar_es_Salaam';
+  const actor = await getActor().catch(() => null);
+  // Personal theme wins; otherwise the store default.
+  const style = themeStyle(actor?.theme ?? store?.theme) as React.CSSProperties;
   return (
-    <html lang={lang} className={`${inter.variable} ${playfair.variable}`}>
+    <html lang={lang} className={`${inter.variable} ${playfair.variable}`} style={style}>
       <body className="min-h-dvh font-sans antialiased">
         <I18nProvider initialLang={lang} tz={tz}>
           <ToastProvider>{children}</ToastProvider>

@@ -27,6 +27,12 @@
 
 :root {
   color-scheme: light;
+  --sidebar-from: var(--color-plum-900);
+  --sidebar-to: var(--color-plum-950);
+}
+
+.sidebar-bg {
+  background: linear-gradient(to bottom, var(--sidebar-from), var(--sidebar-to));
 }
 
 html,

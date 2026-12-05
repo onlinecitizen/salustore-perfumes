@@ -49,6 +49,8 @@ export const actions: Record<string, Handler> = {
   'users.create': (a, i) => users.createUser(a, i),
   'users.update': (a, i) => users.updateUser(a, i?.id, i?.data),
   'users.resetPassword': (a, i) => users.resetPassword(a, i?.id, i?.password),
+  'appearance.setMine': (a, i) => users.setMyTheme(a, i?.theme ?? null),
+  'appearance.setStore': (a, i) => store.setStoreTheme(a, i?.theme),
   'users.changePassword': (a, i) => users.changeOwnPassword(a, i?.current, i?.next),
 
   'activity.undo': (a, i) => activity.undoEvent(a, Number(i?.id)),

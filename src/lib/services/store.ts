@@ -4,6 +4,7 @@ import { requirePerm, type Actor } from '../rbac';
 import { parse, optText } from '../validation';
 import { audit } from '../audit';
 import { invalid } from '../errors';
+import { themeSchema } from '../theme';
 
 export interface Store {
   name: string;
@@ -18,6 +19,7 @@ export interface Store {
   receipt_width: '58mm' | '80mm' | 'a4';
   low_stock_default: number;
   mama_can_export: boolean;
+  theme: unknown;
   updated_at: string;
 }
 
@@ -59,6 +61,18 @@ export async function updateStore(actor: Actor | null, input: unknown) {
     );
     await audit(q, actor, 'settings.updated', 'store', '1', 'Store settings updated', { before, after: v });
     return getStore(q);
+  });
+}
+
+/** Owner: the default look for everyone who has not chosen their own. */
+export async function setStoreTheme(actor: Actor | null, input: unknown) {
+  const a = requirePerm(actor, 'settings.manage');
+  const t = parse(themeSchema, input);
+  const db = await getDb();
+  return db.tx(async (q) => {
+    await q.query(`UPDATE stores SET theme = $1, updated_at = now() WHERE id = 1`, [JSON.stringify(t)]);
+    await audit(q, a, 'settings.theme', 'store', '1', `Store theme set to ${t.preset}`, t);
+    return t;
   });
 }
 

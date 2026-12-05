@@ -10,19 +10,22 @@ import { useI18n, LangSwitch } from './i18n';
 import { BrandMark, BrandName } from './Brand';
 import { Button, Field, Input, Modal, cx, useAction, useOnChange } from './ui';
 import { rpc } from '@/lib/client';
+import { AppearanceButton, AppearanceModal } from './Appearance';
 
 const ICONS = { dashboard: LayoutDashboard, pos: ShoppingBag, sales: Receipt, products: Package, inventory: Boxes, customers: Users, expenses: Wallet, reports: BarChart3, activity: History, settings: Settings };
 export type NavKey = keyof typeof ICONS;
 export interface NavItem { key: NavKey; href: string; label: string }
 
-export function AppShell({ nav, user, storeName, hasLogo, children }: {
-  nav: NavItem[]; user: { fullName: string; role: 'owner' | 'mama' | 'employee' }; storeName: string; hasLogo: boolean; children: React.ReactNode;
+export function AppShell({ nav, user, storeName, hasLogo, myTheme, storeTheme, children }: {
+  nav: NavItem[]; user: { fullName: string; role: 'owner' | 'mama' | 'employee' }; storeName: string; hasLogo: boolean;
+  myTheme: unknown; storeTheme: unknown; children: React.ReactNode;
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   useOnChange(pathname, () => setOpen(false));
 
   const logout = async () => {
@@ -70,6 +73,7 @@ export function AppShell({ nav, user, storeName, hasLogo, children }: {
     <div className="mt-auto border-t border-white/10 pt-4">
       <p className="truncate px-3 text-sm font-medium text-white">{user.fullName}</p>
       <div className="mt-2 flex flex-col gap-0.5">
+        <AppearanceButton onClick={() => { setOpen(false); setThemeOpen(true); }} />
         <button type="button" onClick={() => setPwOpen(true)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-plum-200 hover:bg-white/5 hover:text-white">
           <KeyRound className="size-4" aria-hidden /> {t('set.changeMyPassword')}
         </button>
@@ -83,7 +87,7 @@ export function AppShell({ nav, user, storeName, hasLogo, children }: {
   return (
     <div className="min-h-dvh lg:pl-64">
       {/* Desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-gradient-to-b from-plum-900 to-plum-950 px-3 py-5 lg:flex">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col sidebar-bg px-3 py-5 lg:flex">
         <Link href="/" className="mb-7 flex items-center gap-3 px-2">
           <BrandMark logo={hasLogo} />
           <BrandName name={storeName} light />
@@ -96,7 +100,7 @@ export function AppShell({ nav, user, storeName, hasLogo, children }: {
       {open && (
         <div className="no-print fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
           <button type="button" aria-label={t('c.close')} className="absolute inset-0 bg-plum-950/60" onClick={() => setOpen(false)} />
-          <aside className="animate-in absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-gradient-to-b from-plum-900 to-plum-950 px-3 py-5">
+          <aside className="animate-in absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col sidebar-bg px-3 py-5">
             <div className="mb-6 flex items-center justify-between px-2">
               <div className="flex items-center gap-3">
                 <BrandMark logo={hasLogo} />
@@ -132,6 +136,7 @@ export function AppShell({ nav, user, storeName, hasLogo, children }: {
       <main className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-7">{children}</main>
 
       <PasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />
+      <AppearanceModal open={themeOpen} onClose={() => setThemeOpen(false)} myTheme={myTheme} storeTheme={storeTheme} isOwner={user.role === 'owner'} />
     </div>
   );
 }

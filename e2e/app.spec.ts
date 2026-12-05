@@ -167,3 +167,24 @@ test('owner: void restores stock, reports reflect it; responsive layouts (10, 24
     }
   }
 });
+
+test('appearance: personal theme and text size persist; others unaffected', async ({ page }) => {
+  await login(page, EMP);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const primary800 = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-plum-800').trim());
+  const before = await primary800();
+  await page.getByTestId('appearance-btn').click();
+  await page.getByTestId('theme-ocean').click();
+  await page.getByTestId('text-large').click();
+  await page.getByTestId('theme-save').click();
+  await expect.poll(primary800).not.toBe(before);
+  await page.reload();
+  const ocean = await primary800();
+  expect(ocean).not.toBe(before);
+  expect(await page.evaluate(() => document.documentElement.style.fontSize)).toBe('112.5%');
+  await page.goto('/pos');
+  await expect(page.locator('html')).toHaveAttribute('style', /--color-plum-800/);
+  // Another user still sees the store default.
+  await login(page, MAMA);
+  expect(await primary800()).toBe(before);
+});

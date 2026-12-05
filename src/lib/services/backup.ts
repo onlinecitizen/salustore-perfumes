@@ -5,6 +5,7 @@ import { parse } from '../validation';
 import { audit } from '../audit';
 import { AppError, invalid, notFound } from '../errors';
 import { inventoryIntegrity } from './products';
+import { parseTheme } from '../theme';
 
 export const BACKUP_APP = 'salustore-perfumes';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -78,7 +79,7 @@ const PURGE_ORDER = ['stock_movements', 'payments', 'sale_items', 'customer_paym
 const storeSchema = z.object({
   name: text(120), phone: ntext(40), email: ntext(120), address: ntext(200), logo_asset_id: nid, default_language: z.enum(['sw', 'en']),
   currency: z.string().regex(/^[A-Z]{3}$/), timezone: text(64), receipt_footer: text(300), receipt_width: z.enum(['58mm', '80mm', 'a4']),
-  low_stock_default: nonneg, mama_can_export: z.boolean(),
+  low_stock_default: nonneg, mama_can_export: z.boolean(), theme: z.unknown().optional(),
 });
 
 const backupSchema = z.object({
@@ -99,7 +100,7 @@ function toBase64(v: unknown): string {
 
 export async function buildBackup(q: Queryable): Promise<Backup> {
   const store = (await q.one<z.infer<typeof storeSchema>>(
-    `SELECT name, phone, email, address, logo_asset_id, default_language, currency, timezone, receipt_footer, receipt_width, low_stock_default, mama_can_export FROM stores WHERE id=1`,
+    `SELECT name, phone, email, address, logo_asset_id, default_language, currency, timezone, receipt_footer, receipt_width, low_stock_default, mama_can_export, theme FROM stores WHERE id=1`,
   ))!;
   const data = {} as Record<TableName, unknown[]>;
   for (const t of Object.keys(S) as TableName[]) {
@@ -269,9 +270,10 @@ export async function restoreBackup(actor: Actor | null, raw: unknown, confirm: 
     const s = b.store;
     await q.query(
       `UPDATE stores SET name=$1, phone=$2, email=$3, address=$4, logo_asset_id=$5, default_language=$6, currency=$7, timezone=$8,
-         receipt_footer=$9, receipt_width=$10, low_stock_default=$11, mama_can_export=$12, updated_at=now() WHERE id=1`,
+         receipt_footer=$9, receipt_width=$10, low_stock_default=$11, mama_can_export=$12,
+         theme=COALESCE($13::jsonb, theme), updated_at=now() WHERE id=1`,
       [s.name, s.phone, s.email, s.address, s.logo_asset_id, s.default_language, s.currency, s.timezone, s.receipt_footer, s.receipt_width,
-        s.low_stock_default, s.mama_can_export],
+        s.low_stock_default, s.mama_can_export, s.theme === undefined ? null : JSON.stringify(parseTheme(s.theme))],
     );
     await resetSequences(q);
     const bad = await inventoryIntegrity(q);

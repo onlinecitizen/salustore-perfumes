@@ -435,6 +435,35 @@ export const dict = {
   'bk.auto_pre_restore': { sw: 'Kabla ya kurejesha', en: 'Before restore' },
   'bk.auto_pre_clear': { sw: 'Kabla ya kufuta', en: 'Before clear' },
 
+  // ---- appearance
+  'th.title': { sw: 'Muonekano', en: 'Appearance' },
+  'th.presets': { sw: 'Rangi zilizoandaliwa', en: 'Ready-made themes' },
+  'th.plum': { sw: 'Zambarau na Dhahabu', en: 'Plum & Gold' },
+  'th.ocean': { sw: 'Bahari', en: 'Ocean' },
+  'th.forest': { sw: 'Msitu', en: 'Forest' },
+  'th.rose': { sw: 'Waridi', en: 'Rose' },
+  'th.charcoal': { sw: 'Mkaa', en: 'Charcoal' },
+  'th.custom': { sw: 'Chagua rangi zako', en: 'Your own colours' },
+  'th.customHint': {
+    sw: 'Chagua rangi kwa kila sehemu. Vivuli hurekebishwa ili maandishi yasomeke vizuri.',
+    en: 'Pick a colour for each part. Shades are adjusted automatically so text stays readable.',
+  },
+  'th.sidebar': { sw: 'Menyu ya pembeni', en: 'Sidebar / menu' },
+  'th.primary': { sw: 'Vitufe na vichwa', en: 'Buttons & headings' },
+  'th.accent': { sw: 'Rangi ya kuangazia', en: 'Highlights' },
+  'th.textSize': { sw: 'Ukubwa wa maandishi', en: 'Text size' },
+  'th.normal': { sw: 'Kawaida', en: 'Normal' },
+  'th.large': { sw: 'Makubwa', en: 'Large' },
+  'th.preview': { sw: 'Mfano', en: 'Preview' },
+  'th.saveMine': { sw: 'Hifadhi kwangu', en: 'Save for me' },
+  'th.saveStore': { sw: 'Weka kwa wote', en: 'Set for everyone' },
+  'th.useStore': { sw: 'Tumia ya duka', en: 'Use store default' },
+  'th.note': { sw: 'Muonekano huu ni wako tu; unakufuata kwenye kifaa chochote.', en: 'This look is just for you and follows you to any device.' },
+  'th.noteOwner': {
+    sw: '"Hifadhi kwangu" ni kwa akaunti yako tu. "Weka kwa wote" inakuwa muonekano wa msingi kwa kila mtu ambaye hajachagua wake (pamoja na ukurasa wa kuingia).',
+    en: '"Save for me" is just your account. "Set for everyone" becomes the default for anyone who has not chosen their own (including the sign-in page).',
+  },
+
   // ---- errors (server keys)
   'err.forbidden': { sw: 'Huna ruhusa ya kufanya hivi', en: 'You do not have permission for this action' },
   'err.unauthenticated': { sw: 'Tafadhali ingia', en: 'Please sign in' },

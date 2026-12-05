@@ -6,7 +6,7 @@ import { BrandMark } from '../Brand';
 export function AuthCard({ title, subtitle, children, storeName, hasLogo }: { title: string; subtitle: string; children: React.ReactNode; storeName: string; hasLogo: boolean }) {
   const { t } = useI18n();
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-br from-plum-950 via-plum-900 to-plum-800 px-4 py-10">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden sidebar-bg px-4 py-10">
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-gold-500/10 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-plum-500/20 blur-3xl" />
       <div className="absolute right-4 top-4"><LangSwitch /></div>

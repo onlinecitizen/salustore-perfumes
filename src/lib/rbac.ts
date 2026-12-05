@@ -10,6 +10,8 @@ export interface Actor {
   canEditPrice: boolean;
   canDiscount: boolean;
   language: 'sw' | 'en' | null;
+  /** Personal appearance preference (null = store default). */
+  theme?: unknown;
 }
 
 export type Permission =
